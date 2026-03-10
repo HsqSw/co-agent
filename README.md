@@ -28,6 +28,24 @@ docker compose exec backend alembic -c alembic.ini upgrade head
 curl -s http://localhost:${BACKEND_PORT:-8000}/health
 ```
 
+## WebSocket realtime (v0.2)
+Terminal A (connect WS):
+```bash
+wscat -c ws://localhost:${BACKEND_PORT:-8000}/ws
+```
+
+Terminal B (create a task):
+```bash
+curl -s -X POST http://localhost:${BACKEND_PORT:-8000}/tasks \
+  -H 'content-type: application/json' \
+  -d '{"title":"hello"}'
+```
+
+Expected in Terminal A (example):
+```json
+{"topic":"task.created","payload":{"id":"...","title":"hello"},"ts":"2026-...Z"}
+```
+
 2) API create/get/list
 ```bash
 ID=$(curl -s -X POST http://localhost:8000/tasks -H 'content-type: application/json' -d '{"title":"hello"}' | jq -r .id)

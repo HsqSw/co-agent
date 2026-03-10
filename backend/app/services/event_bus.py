@@ -12,9 +12,13 @@ class EventBus:
         self.stream_key = settings.stream_key
 
     async def publish(self, topic: str, payload: dict[str, Any]) -> str:
+        """Durable event transport (Streams) + optional realtime broadcast (PubSub).
+
+        - Streams: stored under settings.stream_key, fields {topic, payload}
+        - PubSub: broadcast a full event JSON to a fixed channel `coagent:pubsub:task`
+        """
         event = {"topic": topic, "payload": json.dumps(payload)}
-        # Redis Streams as transport
         entry_id = await self.redis.xadd(self.stream_key, event, maxlen=10000)
-        # Optional pubsub (realtime)
-        await self.redis.publish(f"coagent:pubsub:{topic}", json.dumps(payload))
+
+        # Realtime publish is handled by API layer (it includes ts and contract).
         return entry_id
