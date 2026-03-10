@@ -11,6 +11,9 @@ MVP vertical slice: **Postgres (SSOT) + SQLAlchemy + Alembic + Redis Streams + F
 
 ## Run
 ```bash
+# optional config
+cp .env.example .env
+
 docker compose up -d --build
 ```
 
@@ -22,7 +25,7 @@ docker compose exec backend alembic -c alembic.ini upgrade head
 ## Verify (Evidence Pack)
 1) Health (db + redis + stream_key)
 ```bash
-curl -s http://localhost:8000/health | jq
+curl -s http://localhost:${BACKEND_PORT:-8000}/health
 ```
 
 2) API create/get/list

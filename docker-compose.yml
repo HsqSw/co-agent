@@ -26,11 +26,11 @@ services:
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://coagent:coagent@postgres:5432/coagent
-      REDIS_URL: redis://redis:6379/0
-      STREAM_KEY: coagent:events
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://coagent:coagent@postgres:5432/coagent}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      STREAM_KEY: ${STREAM_KEY:-coagent:events}
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     depends_on:
       postgres:
         condition: service_healthy
