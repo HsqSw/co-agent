@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import os
+import sys
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+# Ensure /app (project root inside container) is on sys.path when Alembic runs.
+PROJECT_ROOT = os.path.abspath(os.getcwd())
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from app.models.base import Base
 from app.models import task as _task  # noqa: F401
